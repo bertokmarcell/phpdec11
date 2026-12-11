@@ -1,0 +1,76 @@
+#import mutations/*.graphql
+type Query { 
+    users: [User!]! @all
+    places: [Place!]! @all
+    competitions: [Competition!]! @all
+    results: [Result!]! @all
+    user(id: ID!): User @find
+    place(id: ID!): Place @find
+    competition(id: ID!): Competition @find
+    result(id: ID!): Result @find
+    me:User! @auth @guard
+    
+}
+
+type User {
+id:ID!
+name:String!
+email:String!
+results:[Result!]! @hasMany
+role:String!
+}
+type Place {
+id:ID!
+country:String!
+city:String!
+GPS:Int!
+competitions:[Competition!]! @hasMany
+}
+type Competition {
+id:ID!
+name:String!
+place_id:ID!
+results:[Result!]! @hasMany
+}
+type Result {
+id:ID!
+points:Int!
+user_id:ID!
+competition_id:ID!
+
+}
+
+extend type Mutation {
+    createUser(name: String!, email: String!): User! @create
+    createPlace(country: String!, city: String!, GPS: Int!): Place! @create
+    createCompetition(name: String!, place_id: ID!): Competition! @create
+    createResult(user_id: ID!, competition_id: ID!): Result! @create
+    #-----------------------------------------------------------------------------
+    updateUser(id: ID!, name: String, email: String): User! @update
+    updatePlace(id: ID!, country: String, city: String, GPS: Int): Place! @update
+    updateCompetition(id: ID!, name: String, place_id: ID): Competition! @update
+    updateResult(id: ID!, user_id: ID, competition_id: ID): Result! @update
+    #-----------------------------------------------------------------------------
+    deleteUser(id: ID!): User! @delete
+    deletePlace(id: ID!): Place! @delete
+    deleteCompetition(id: ID!): Competition! @delete
+    deleteResult(id: ID!): Result! @delete
+}
+ type CountryAveragePoint {
+    country: String!
+    average_point: Float!
+    total_results: Int!
+}
+extend type Query {
+    averagePointsByCountry: [CountryAveragePoint!]!
+}
+type Place {
+    id: ID!
+    country: String!
+    city: String!
+    GPS: Int!
+}
+
+extend type Query {
+    mindenhely: [Place!]! @guard
+}
